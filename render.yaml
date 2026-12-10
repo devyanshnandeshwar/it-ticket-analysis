@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: relay-api
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: pip install -r backend/requirements.lock
+    startCommand: uvicorn backend.ticket_api.main:create_app --factory --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.9
+      - key: APP_MODE
+        value: hosted
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://relay.devyansh.tech
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: ENABLE_EMBEDDINGS
+        value: "true"
+      - key: ENABLE_OPENAI_CLASSIFICATION
+        value: "true"
+      - key: OPENAI_CLASSIFICATION_MODEL
+        value: gpt-4.1-mini
+      - key: CLASSIFICATION_DAILY_TOKEN_BUDGET
+        value: "1000000"
+      - key: ENABLE_OPENAI_RESOLUTIONS
+        value: "true"
